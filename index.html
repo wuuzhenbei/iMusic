@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>iMusic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&display=swap"
+      rel="stylesheet" />
+    <style>
+      :root{--bg:#08080c;--sf:#111116;--sf2:#18181e;--hover:#1f1f28;--bd:rgba(255,255,255,0.06);--gold:#c9a84c;--gd:rgba(201,168,76,0.12);--gg:rgba(201,168,76,0.25);--warm:#e8c547;--rose:#c45e6a;--t1:#f0ece4;--t2:#9a9488;--t3:#55504a;--serif:'Cormorant Garamond','Noto Serif SC',serif;--mono:'DM Mono',monospace;--body:'Noto Serif SC',serif;--sb:300px;--ph:88px;--r1:8px;--r2:12px;--r3:18px}
+      *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+      html,body{height:100%;overflow:hidden}
+      body{font-family:var(--body);background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased}
+      body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");background-size:100px;opacity:.025;pointer-events:none;z-index:9999}
+      ::selection{background:var(--gd);color:var(--warm)}
+      ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.06);border-radius:3px}
+      button{border:none;background:none;cursor:pointer;font-family:inherit;color:inherit}
+      input[type=file]{display:none}
+      .app{display:grid;grid-template-columns:var(--sb) 1fr;grid-template-rows:1fr var(--ph);height:100vh}
+
+      .sidebar{grid-row:1/2;grid-column:1/2;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:relative;z-index:5}
+      .sidebar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--gd),transparent);opacity:.4}
+      .sb-head{padding:20px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+      .brand{display:flex;align-items:center;gap:10px}
+      .brand-i{width:30px;height:30px;background:linear-gradient(135deg,var(--gold),var(--warm));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 10px var(--gd)}
+      .brand-n{font-family:var(--serif);font-size:1.25rem;font-weight:700;background:linear-gradient(135deg,var(--warm),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+      .btn-sm{display:flex;align-items:center;gap:5px;background:var(--gd);border:1px solid rgba(201,168,76,.2);color:var(--warm);font-size:.7rem;font-family:var(--mono);padding:6px 12px;border-radius:50px;transition:all .2s;letter-spacing:.03em}
+      .btn-sm:hover{background:var(--gg);border-color:var(--gold)}
+      .folder-wrap{display:flex;align-items:center;gap:2px;padding:0 6px 8px;flex-shrink:0}
+      .folder-bar{flex:1;display:flex;align-items:center;gap:4px;overflow-x:auto;scroll-behavior:smooth}
+      .folder-bar::-webkit-scrollbar{height:0}
+      .f-arrow{width:20px;height:20px;border-radius:50%;color:var(--t3);font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+      .f-arrow:hover{color:var(--t1);background:var(--hover)}
+      .ftab{font-family:var(--mono);font-size:.65rem;letter-spacing:.06em;padding:6px 12px;border-radius:50px;color:var(--t3);white-space:nowrap;transition:all .15s;cursor:pointer;border:1px solid transparent}
+      .ftab:hover{color:var(--t2);background:var(--hover)}.ftab.active{background:var(--gd);color:var(--warm);border-color:rgba(201,168,76,.15)}
+      .ftab .fc{margin-left:4px;opacity:.5}
+      .ftab-new{width:26px;height:26px;border-radius:50%;border:1px dashed var(--t3);color:var(--t3);font-size:.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+      .ftab-new:hover{border-color:var(--warm);color:var(--warm);background:var(--gd)}
+      .ftab-input{background:var(--sf2);border:1px solid var(--gold);color:var(--t1);font-family:var(--mono);font-size:.65rem;padding:5px 10px;border-radius:50px;outline:none;width:100px}
+
+      /* Search */
+      .search-wrap{flex-shrink:0;padding:0 10px 8px}
+      .search-inner{position:relative;display:flex;align-items:center}
+      .search-icon{position:absolute;left:10px;color:var(--t3);pointer-events:none;z-index:1;display:flex;align-items:center}
+      .search-input{width:100%;background:var(--sf2);border:1px solid var(--bd);color:var(--t1);font-family:var(--mono);font-size:.65rem;padding:7px 10px 7px 28px;border-radius:var(--r1);outline:none;transition:all .15s;letter-spacing:.03em}
+      .search-input:focus{border-color:var(--gg);box-shadow:0 0 0 3px var(--gd)}
+      .search-input::placeholder{color:var(--t3)}
+      .search-clear{position:absolute;right:6px;width:18px;height:18px;border-radius:50%;color:var(--t3);font-size:.6rem;display:none;align-items:center;justify-content:center;transition:all .15s}
+      .search-clear.vis{display:flex}
+      .search-clear:hover{color:var(--t1);background:var(--hover)}
+
+      .tracklist{flex:1;overflow-y:auto;padding:0 8px}
+      .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--t3);text-align:center;padding:20px}
+      .empty-icon{font-size:2.2rem;margin-bottom:14px;opacity:.4}
+      .empty-state p{font-size:.8rem;line-height:1.6;margin-bottom:16px}
+      .btn-big{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),var(--warm));color:var(--bg);font-weight:600;font-size:.82rem;padding:11px 26px;border-radius:50px;transition:all .25s;box-shadow:0 4px 18px var(--gd)}
+      .btn-big:hover{transform:translateY(-2px);box-shadow:0 8px 28px var(--gg)}
+      .ti{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r1);cursor:pointer;transition:all .12s;position:relative;user-select:none}
+      .ti:hover{background:var(--hover)}.ti.active{background:var(--gd)}.ti.active .ti-title{color:var(--warm)}
+      .ti.drag-over{border-top:2px solid var(--warm)}
+      .ti.dragging{opacity:.4}
+      .ti-art{width:38px;height:38px;border-radius:6px;flex-shrink:0;overflow:hidden;position:relative;background:var(--sf2)}
+      .ti-art img{width:100%;height:100%;object-fit:cover}
+      .ti-art .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:.9rem;background:linear-gradient(135deg,var(--sf2),var(--hover))}
+      .ti-info{flex:1;overflow:hidden;min-width:0}
+      .ti-title{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .ti-artist{font-size:.68rem;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .ti-dur{font-family:var(--mono);font-size:.65rem;color:var(--t3);flex-shrink:0}
+      .ti-badges{display:flex;gap:3px;position:absolute;top:6px;right:6px}
+      .ti-badge{font-size:.5rem;padding:1px 4px;border-radius:3px;background:var(--gg);color:var(--gold);font-family:var(--mono);letter-spacing:.03em}
+      .playing-bars{display:none;width:38px;height:38px;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:8px;position:absolute;inset:0;background:rgba(0,0,0,.6);border-radius:6px}
+      .ti.active.is-playing .playing-bars{display:flex}.ti.active.is-playing .ph span{display:none}
+      .vb{width:3px;background:var(--warm);border-radius:1px;animation:vzB .6s ease-in-out infinite alternate}
+      .vb:nth-child(1){height:8px;animation-delay:0s}.vb:nth-child(2){height:14px;animation-delay:.15s}.vb:nth-child(3){height:10px;animation-delay:.3s}.vb:nth-child(4){height:16px;animation-delay:.1s}.vb:nth-child(5){height:7px;animation-delay:.25s}
+      @keyframes vzB{0%{transform:scaleY(.3)}100%{transform:scaleY(1)}}
+      .sb-foot{padding:10px 14px;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+      .tc{font-family:var(--mono);font-size:.65rem;color:var(--t3);letter-spacing:.04em}
+      .btn-clr{font-family:var(--mono);font-size:.65rem;color:var(--t3);transition:color .15s;letter-spacing:.04em}.btn-clr:hover{color:var(--rose)}
+
+      .main{grid-row:1/2;grid-column:2/3;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+      #bgCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+      .bg-mesh{position:absolute;inset:0;z-index:1;opacity:.6}
+      .bg-mesh .orb{position:absolute;border-radius:50%;filter:blur(100px)}
+      .bg-mesh .orb1{width:500px;height:500px;top:-15%;left:5%;background:rgba(201,168,76,.12);animation:orbF1 12s ease-in-out infinite}
+      .bg-mesh .orb2{width:400px;height:400px;bottom:-10%;right:0;background:rgba(76,100,160,.1);animation:orbF2 15s ease-in-out infinite}
+      .bg-mesh .orb3{width:350px;height:350px;top:30%;left:40%;background:rgba(160,76,100,.08);animation:orbF3 18s ease-in-out infinite}
+      .bg-mesh .orb4{width:300px;height:300px;top:10%;right:20%;background:rgba(76,160,120,.06);animation:orbF4 20s ease-in-out infinite}
+      @keyframes orbF1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.1)}66%{transform:translate(-30px,80px) scale(.9)}}
+      @keyframes orbF2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-50px,-30px) scale(1.15)}66%{transform:translate(40px,-60px) scale(.85)}}
+      @keyframes orbF3{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(-40px,50px) scale(1.05)}50%{transform:translate(30px,-20px) scale(.95)}75%{transform:translate(-20px,-40px) scale(1.08)}}
+      @keyframes orbF4{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-60px,30px) scale(1.12)}}
+      .bg-grid{position:absolute;inset:0;z-index:2;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%)}
+      .bg-vignette{position:absolute;inset:0;z-index:3;background:radial-gradient(ellipse at center,transparent 40%,rgba(8,8,12,.7) 100%)}
+      .bg-noise{position:absolute;inset:0;z-index:4;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");background-size:100px;opacity:.025}
+      .bg-scanline{position:absolute;inset:0;z-index:5;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);opacity:.4}
+
+      .art-view{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:24px}
+      .album-wrap{width:260px;height:260px;border-radius:var(--r3);overflow:hidden;position:relative;box-shadow:0 16px 60px rgba(0,0,0,.5),0 0 80px var(--gd);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+      .album-wrap:hover{transform:scale(1.02)}
+      .album-wrap::after{content:'';position:absolute;inset:0;border-radius:var(--r3);border:1px solid rgba(255,255,255,.08);pointer-events:none;z-index:3}
+      .album-wrap .aph{position:absolute;inset:0;background:linear-gradient(135deg,#141420,#0c0c14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:1}
+      .album-wrap .disc{width:100px;height:100px;border-radius:50%;border:2px solid rgba(201,168,76,.15);display:flex;align-items:center;justify-content:center;position:relative;animation:discSpin 8s linear infinite paused}
+      .album-wrap.playing .disc{animation-play-state:running}
+      @keyframes discSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+      .album-wrap .disc::before{content:'';width:66px;height:66px;border-radius:50%;border:1px solid rgba(201,168,76,.1);position:absolute}
+      .album-wrap .disc::after{content:'';width:14px;height:14px;border-radius:50%;background:var(--gd);border:1px solid rgba(201,168,76,.2)}
+      .album-wrap .aph p{font-family:var(--mono);font-size:.65rem;color:var(--t3);letter-spacing:.1em}
+      #artImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+      .album-wrap.playing{animation:albumFloat 5s ease-in-out infinite}
+      @keyframes albumFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+      .cover-btn{position:absolute;bottom:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);color:var(--t2);font-size:.75rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .2s;z-index:4;border:1px solid rgba(255,255,255,.1)}
+      .album-wrap:hover .cover-btn{opacity:1}.cover-btn:hover{background:var(--gold);color:var(--bg)}
+      .now-info{text-align:center}
+      .now-title{font-family:var(--serif);font-size:1.5rem;font-weight:700;letter-spacing:-.01em;max-width:380px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .now-artist{font-size:.85rem;color:var(--t2);margin-top:2px}
+      .now-album{font-size:.75rem;color:var(--t3);margin-top:2px;font-family:var(--mono);letter-spacing:.03em}
+      .viz-wrap{width:320px;height:44px;opacity:.5}
+      #visualizer{width:100%;height:100%;display:block}
+
+      /* Immersion */
+      .imm-close-subtle{position:absolute;top:24px;right:28px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.03);color:rgba(255,255,255,.2);font-size:.75rem;display:flex;align-items:center;justify-content:center;z-index:10;transition:all .25s}
+      .imm-close-subtle:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.55)}
+      .imm-view{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;background:rgba(8,8,12,.88);backdrop-filter:blur(30px)}
+      .imm-view.open{display:flex}
+      #immCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+      .imm-mesh{position:absolute;inset:0;z-index:1;opacity:.5;pointer-events:none}
+      .imm-mesh .orb{position:absolute;border-radius:50%;filter:blur(100px)}
+      .imm-content{display:flex;flex-direction:column;align-items:center;gap:24px;position:relative;z-index:5}
+      .imm-art-wrap{animation:albumFloat 5s ease-in-out infinite;animation-play-state:paused}
+      .imm-art-wrap.playing{animation-play-state:running}
+      .imm-art{width:320px;height:320px;border-radius:var(--r3);overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.6),0 0 120px var(--gd);position:relative}
+      .imm-art img{width:100%;height:100%;object-fit:cover}
+      .imm-art .aph{position:absolute;inset:0;background:linear-gradient(135deg,#141420,#0c0c14);display:flex;align-items:center;justify-content:center}
+      .imm-art .disc{width:120px;height:120px;border-radius:50%;border:2px solid rgba(201,168,76,.15);display:flex;align-items:center;justify-content:center;position:relative;animation:discSpin 8s linear infinite paused}
+      .imm-art-wrap.playing .disc{animation-play-state:running}
+      .imm-art .disc::before{content:'';width:80px;height:80px;border-radius:50%;border:1px solid rgba(201,168,76,.1);position:absolute}
+      .imm-art .disc::after{content:'';width:18px;height:18px;border-radius:50%;background:var(--gd);border:1px solid rgba(201,168,76,.2)}
+      .imm-title{font-family:var(--serif);font-size:2rem;font-weight:700;text-align:center;max-width:480px;line-height:1.3}
+      .imm-artist{font-size:1.05rem;color:var(--t2);text-align:center}
+      .imm-album{font-size:.82rem;color:var(--t3);font-family:var(--mono);letter-spacing:.04em;text-align:center}
+      .imm-viz-wrap{width:320px;height:50px;opacity:.55}
+      #immViz{width:100%;height:100%;display:block}
+
+      .lyr-view{position:absolute;inset:0;z-index:12;display:none;flex-direction:column}
+      .lyr-view.open{display:flex}
+      .lyr-bg{position:absolute;inset:0;z-index:0}
+      .lyr-bg img,.lyr-bg .lyr-bg-ph{width:100%;height:100%;object-fit:cover;filter:blur(80px) saturate(1.4) brightness(.3)}
+      .lyr-bg .lyr-bg-ph{background:linear-gradient(135deg,#1a1020,#101a20)}
+      .lyr-bg::after{content:'';position:absolute;inset:0;background:rgba(8,8,12,.5)}
+      .lyr-head{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:20px 28px;flex-shrink:0}
+      .lyr-head-info{display:flex;align-items:center;gap:12px}
+      .lyr-head-art{width:40px;height:40px;border-radius:6px;overflow:hidden;flex-shrink:0}
+      .lyr-head-art img{width:100%;height:100%;object-fit:cover}
+      .lyr-head-title{font-size:.85rem;font-weight:500}
+      .lyr-head-artist{font-size:.7rem;color:var(--t3)}
+      .btn-lyr-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.06);color:var(--t2);font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+      .btn-lyr-close:hover{background:rgba(255,255,255,.12);color:var(--t1)}
+      .lyr-scroll{flex:1;overflow-y:auto;position:relative;z-index:1;scroll-behavior:smooth}
+      .lyr-scroll::-webkit-scrollbar{width:0}
+      .lyr-spacer{height:40vh;flex-shrink:0}
+      .lyr-line{text-align:center;padding:10px 40px;font-family:var(--serif);font-size:1.15rem;line-height:1.8;color:var(--t3);transition:all .4s cubic-bezier(.4,0,.2,1);cursor:pointer;user-select:none}
+      .lyr-line:hover{color:var(--t2)}.lyr-line.passed{color:var(--t2)}
+      .lyr-line.active{color:var(--warm);font-size:1.6rem;font-weight:600;text-shadow:0 0 30px var(--gd);transform:scale(1.03)}
+      .lyr-no{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:14px;color:var(--t3)}
+      .lyr-no p{font-size:.85rem;line-height:1.6}
+
+      .player{grid-row:2/3;grid-column:1/3;background:var(--sf);border-top:1px solid var(--bd);display:grid;grid-template-columns:var(--sb) 1fr 260px;align-items:center;position:relative;z-index:20}
+      .player::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gd),transparent)}
+      .pl-left{display:flex;align-items:center;gap:12px;padding:0 18px;height:100%;border-right:1px solid var(--bd)}
+      .pl-art{width:46px;height:46px;border-radius:var(--r1);overflow:hidden;flex-shrink:0;background:var(--sf2)}
+      .pl-art img{width:100%;height:100%;object-fit:cover}
+      .pl-info{overflow:hidden}
+      .pl-title{font-size:.8rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+      .pl-artist{font-size:.68rem;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+      .btn-like{font-size:.95rem;color:var(--t3);transition:all .15s;flex-shrink:0;margin-left:auto}
+      .btn-like:hover{color:var(--rose)}.btn-like.on{color:var(--rose)}
+      .pl-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 16px;height:100%}
+      .ctrls{display:flex;align-items:center;gap:12px}
+      .cb{color:var(--t3);font-size:.75rem;transition:all .15s;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+      .cb:hover{color:var(--t1)}.cb.on{color:var(--gold)}
+      .cb-play{width:38px;height:38px;border-radius:50%;background:var(--t1);color:var(--bg);font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:all .25s}
+      .cb-play:hover{transform:scale(1.08);background:var(--warm);box-shadow:0 0 20px var(--gd)}
+      .pbar-row{display:flex;align-items:center;gap:10px;width:100%;max-width:520px}
+      .time{font-family:var(--mono);font-size:.62rem;color:var(--t3);min-width:34px;text-align:center}
+
+      .pbar{flex:1;height:4px;background:var(--hover);border-radius:2px;cursor:pointer;position:relative;transition:height .12s}
+      .pbar:hover,.pbar.dragging{height:6px}
+      .pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--warm));border-radius:2px;position:relative;transition:width .1s linear}
+      .pbar.dragging .pfill{transition:none}
+      .pfill .thumb{position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--warm);opacity:0;transition:opacity .12s;box-shadow:0 0 8px var(--gg);pointer-events:none}
+      .pbar:hover .pfill .thumb,.pbar.dragging .pfill .thumb{opacity:1}
+
+      .pl-right{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 14px;height:100%;border-left:1px solid var(--bd)}
+      .eb{color:var(--t3);font-size:.72rem;transition:all .15s;padding:4px 7px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+      .eb:hover{color:var(--t1);background:var(--hover)}.eb.on{color:var(--gold);background:var(--gd)}
+
+      .vol-w{display:flex;align-items:center;gap:6px}
+      .vol-b{width:70px;height:4px;background:var(--hover);border-radius:2px;cursor:pointer;position:relative;user-select:none}
+      .vol-b:hover,.vol-b.dragging{height:5px}
+      .vol-f{height:100%;width:70%;background:var(--t2);border-radius:2px;position:relative;transition:none;pointer-events:none}
+      .vol-f .vol-thumb{position:absolute;right:-5px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--warm);opacity:0;transition:opacity .12s;box-shadow:0 0 6px var(--gg);pointer-events:none}
+      .vol-b:hover .vol-f .vol-thumb,.vol-b.dragging .vol-f .vol-thumb{opacity:1}
+      .vol-b:hover .vol-f,.vol-b.dragging .vol-f{background:var(--warm)}
+      .q-badge{font-family:var(--mono);font-size:.55rem;letter-spacing:.04em;border:1px solid var(--gold);color:var(--gold);padding:2px 6px;border-radius:3px}
+
+      .btn-mute{padding:4px 6px;cursor:pointer}
+      .btn-mute svg{width:16px;height:16px;display:block}
+      .btn-mute .mw{transition:opacity .15s}
+      .btn-mute.muted .mw{opacity:0}
+      .btn-mute .mx{display:none;transition:opacity .15s}
+      .btn-mute.muted .mx{display:block}
+
+      .ctx{position:fixed;z-index:200;min-width:180px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r1);padding:4px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none;font-size:.8rem}
+      .ctx.open{display:block}
+      .ctx-item{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:6px;cursor:pointer;transition:all .1s;color:var(--t2)}
+      .ctx-item:hover{background:var(--hover);color:var(--t1)}.ctx-item.danger:hover{background:rgba(196,94,106,.12);color:var(--rose)}
+      .ctx-sep{height:1px;background:var(--bd);margin:4px 8px}
+      .ctx-arrow{margin-left:auto;font-size:.7rem;opacity:.5}
+      .ctx-sub{position:fixed;z-index:201;min-width:160px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r1);padding:4px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none;font-size:.78rem}
+      .ctx-sub.open{display:block}
+      .ctx-check{margin-left:auto;font-size:.65rem;color:var(--gold)}
+      .drop-ov{position:fixed;inset:0;background:rgba(8,8,12,.88);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+      .drop-ov.vis{display:flex}
+      .drop-box{border:2px dashed var(--gold);border-radius:var(--r3);padding:50px 70px;text-align:center;background:var(--gd)}
+      .drop-box .di{font-size:2.5rem;margin-bottom:14px}
+      .drop-box h3{font-family:var(--serif);font-size:1.3rem;font-weight:500;margin-bottom:6px}
+      .drop-box p{font-family:var(--mono);font-size:.72rem;color:var(--t2)}
+
+
+      /* Hamburger menu button */
+      .menu-btn{display:none;width:34px;height:34px;border-radius:50%;background:var(--sf2);border:1px solid var(--bd);color:var(--t2);font-size:.85rem;align-items:center;justify-content:center;position:fixed;top:12px;left:12px;z-index:200;transition:all .15s}
+      .menu-btn:hover{color:var(--t1);background:var(--hover)}
+      .sidebar-overlay{display:none;position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
+
+      /* ── RESPONSIVE ≤ 768px ── */
+      @media(max-width:768px){
+        .app{grid-template-columns:1fr;grid-template-rows:1fr var(--ph)}
+        .menu-btn{display:flex;width:38px;height:38px;top:14px;left:14px}
+        .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;width:300px;max-width:85vw;transform:translateX(-105%);transition:transform .35s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 60px rgba(0,0,0,.6)}
+        .sidebar.open{transform:translateX(0)}
+        .sidebar-overlay.vis{display:block}
+        .player{grid-template-columns:auto 1fr auto;gap:0;padding:0 6px}
+        .pl-left{gap:8px;padding:0 8px;border-right:none;flex-shrink:1;min-width:0}
+        .pl-title{max-width:90px}.pl-artist{max-width:90px}
+        .pl-center{padding:0 6px}
+        .pl-right{gap:2px;padding:0 6px;border-left:none}
+        .vol-w{display:none}.q-badge{display:none}
+        .pbar-row{max-width:100%}
+        .eb{font-size:.68rem;padding:3px 4px}
+        .imm-close-subtle{top:18px;right:18px;width:32px;height:32px}
+      }
+
+      /* ── RESPONSIVE ≤ 480px ── */
+      @media(max-width:480px){
+        :root{--ph:80px}
+        .menu-btn{width:42px;height:42px;top:10px;left:10px}
+        .album-wrap{width:200px;height:200px}
+        .album-wrap .disc{width:80px;height:80px}
+        .album-wrap .disc::before{width:52px;height:52px}
+        .now-title{font-size:1.25rem;max-width:280px}
+        .viz-wrap{width:240px;height:38px}
+        .ctrls{gap:10px}
+        .cb-play{width:44px;height:44px;font-size:.95rem}
+        .cb{width:32px;height:32px;font-size:.75rem}
+        .pl-left{gap:6px;padding:0 4px}
+        .pl-art{width:40px;height:40px}
+        .pl-title{font-size:.72rem;max-width:70px}
+        .pl-artist{font-size:.62rem;max-width:70px}
+        .pl-center{padding:0 4px}
+        .pbar-row{gap:4px}
+        .time{font-size:.56rem;min-width:26px}
+        .eb{font-size:.65rem;padding:2px 4px}
+        .imm-art{width:230px;height:230px}
+        .imm-art .disc{width:90px;height:90px}
+        .imm-art .disc::before{width:58px;height:58px}
+        .imm-title{font-size:1.5rem;max-width:320px}
+        .imm-artist{font-size:.9rem}
+        .imm-viz-wrap{width:230px;height:40px}
+        .lyr-line{font-size:1rem;padding:8px 24px}
+        .lyr-line.active{font-size:1.35rem}
+      }
+
+      /* ── RESPONSIVE ≤ 380px ── */
+      @media(max-width:380px){
+        :root{--ph:72px}
+        .album-wrap{width:160px;height:160px}
+        .now-title{font-size:1.1rem;max-width:220px}
+        .now-artist{font-size:.75rem}
+        .viz-wrap{width:190px;height:32px}
+        .ctrls{gap:6px}
+        .cb-play{width:40px;height:40px;font-size:.85rem}
+        .cb{width:28px;height:28px;font-size:.7rem}
+        .pl-art{width:34px;height:34px}
+        .pl-title{max-width:60px}.pl-artist{max-width:60px}
+        .pl-left{padding:0 2px}
+        .pl-center{padding:0 2px}
+        .pl-right{gap:1px;padding:0 2px}
+        .eb{font-size:.6rem;padding:2px 2px}
+        .pbar-row{gap:3px}
+        .imm-art{width:180px;height:180px}
+        .imm-title{font-size:1.25rem;max-width:260px}
+        .imm-viz-wrap{width:180px;height:34px}
+        .lyr-line{font-size:.9rem;padding:6px 18px}
+        .lyr-line.active{font-size:1.2rem}
+      }
+    </style>
+  </head>
+  <body>
+    <button class="menu-btn" id="menuBtn" title="菜单">☰</button>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sb-head">
+          <div class="brand">
+            <div class="brand-i">♪</div>
+            <span class="brand-n">iMusic</span>
+          </div>
+          <label class="btn-sm" for="fileInput"><span>＋</span> 导入</label
+          ><input type="file" id="fileInput" multiple accept="audio/*" />
+        </div>
+        <div class="folder-wrap">
+          <button class="f-arrow" id="fLeft">‹</button>
+          <div class="folder-bar" id="folderBar"></div>
+          <button class="f-arrow" id="fRight">›</button>
+        </div>
+        <div class="search-wrap">
+          <div class="search-inner">
+            <span class="search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input class="search-input" id="searchInput" placeholder="搜索歌曲 / 歌手 / 专辑…" autocomplete="off" />
+            <button class="search-clear" id="searchClear">✕</button>
+          </div>
+        </div>
+        <div class="tracklist" id="tracklist">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🎵</div>
+            <p>还没有音乐<br />拖拽文件到窗口，或点击导入</p>
+            <label class="btn-big" for="fileInput2">选择音乐文件</label
+            ><input type="file" id="fileInput2" multiple accept="audio/*" />
+          </div>
+        </div>
+        <div class="sb-foot">
+          <span class="tc" id="trackCount">0 首歌曲</span
+          ><button class="btn-clr" id="btnClear">清空列表</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <canvas id="bgCanvas"></canvas>
+        <div class="bg-mesh">
+          <div class="orb orb1"></div>
+          <div class="orb orb2"></div>
+          <div class="orb orb3"></div>
+          <div class="orb orb4"></div>
+        </div>
+        <div class="bg-grid"></div>
+        <div class="bg-vignette"></div>
+        <div class="bg-noise"></div>
+        <div class="bg-scanline"></div>
+        <div class="art-view" id="artView">
+          <div class="album-wrap" id="albumWrap">
+            <div class="aph" id="artPh">
+              <div class="disc"></div>
+              <p>NO MUSIC</p>
+            </div>
+            <img id="artImg" style="display:none" /><label
+              class="cover-btn"
+              for="coverInput"
+              >🖼</label
+            >
+          </div>
+          <div class="now-info">
+            <div class="now-title" id="nowTitle">等待播放</div>
+            <div class="now-artist" id="nowArtist">导入音乐开始享受</div>
+            <div class="now-album" id="nowAlbum"></div>
+          </div>
+          <div class="viz-wrap"><canvas id="visualizer"></canvas></div>
+        </div>
+        <div class="lyr-view" id="lyrView">
+          <div class="lyr-bg" id="lyrBg"><div class="lyr-bg-ph"></div></div>
+          <div class="lyr-head">
+            <div class="lyr-head-info">
+              <div class="lyr-head-art" id="lyrArt">
+                <div
+                  style="width:100%;height:100%;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--t3)">
+                  ♪
+                </div>
+              </div>
+              <div>
+                <div class="lyr-head-title" id="lyrTitle">—</div>
+                <div class="lyr-head-artist" id="lyrArtist">—</div>
+              </div>
+            </div>
+            <button class="btn-lyr-close" id="btnLyrClose">✕</button>
+          </div>
+          <div class="lyr-scroll" id="lyrScroll">
+            <div class="lyr-no" id="lyrNo">
+              <div style="font-size:2rem;opacity:.3">📝</div>
+              <p>暂无歌词<br />右键歌曲 → 导入歌词</p>
+              <label class="btn-big" for="lyricsInput">导入 LRC 歌词文件</label>
+            </div>
+            <div class="lyr-lines" id="lyrLines" style="display:none">
+              <div class="lyr-spacer"></div>
+              <div class="lyr-spacer" style="height:10vh"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Immersion -->
+      <div class="imm-view" id="immView">
+        <canvas id="immCanvas"></canvas>
+        <div class="imm-mesh">
+          <div class="orb orb1"></div>
+          <div class="orb orb2"></div>
+          <div class="orb orb3"></div>
+          <div class="orb orb4"></div>
+        </div>
+        <button class="imm-close-subtle" id="immCloseSub" title="退出沉浸模式">✕</button>
+        <div class="imm-content">
+          <div class="imm-art-wrap" id="immArtWrap">
+            <div class="imm-art" id="immArt">
+              <div class="aph"><div class="disc"></div></div>
+            </div>
+          </div>
+          <div class="imm-title" id="immTitle">—</div>
+          <div class="imm-artist" id="immArtist">—</div>
+          <div class="imm-album" id="immAlbum"></div>
+          <div class="imm-viz-wrap"><canvas id="immViz"></canvas></div>
+        </div>
+      </div>
+
+      <div class="player">
+        <div class="pl-left">
+          <div class="pl-art" id="plArt">
+            <div
+              style="width:100%;height:100%;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:.9rem">
+              ♪
+            </div>
+          </div>
+          <div class="pl-info">
+            <div class="pl-title" id="plTitle">—</div>
+            <div class="pl-artist" id="plArtist">—</div>
+          </div>
+          <button class="btn-like" id="btnLike">♡</button>
+        </div>
+        <div class="pl-center">
+          <div class="ctrls">
+            <button class="cb" id="btnShuffle" title="随机播放"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button
+            ><button class="cb" id="btnPrev" title="上一首">↑</button
+            ><button class="cb-play" id="btnPlay">▶</button
+            ><button class="cb" id="btnNext" title="下一首">↓</button
+            ><button class="cb" id="btnRepeat" title="循环播放">⟳</button>
+          </div>
+          <div class="pbar-row">
+            <span class="time" id="timeCur">0:00</span>
+            <div class="pbar" id="pbar">
+              <div class="pfill" id="pfill"><div class="thumb"></div></div>
+            </div>
+            <span class="time" id="timeTot">0:00</span>
+          </div>
+        </div>
+        <div class="pl-right">
+          <button class="eb" id="btnLyr" title="歌词">词</button>
+          <button class="eb" id="btnImm" title="沉浸模式">▣</button>
+          <div class="vol-w">
+            <button class="eb btn-mute" id="btnMute" title="静音/恢复">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <polygon
+                  points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+                  fill="currentColor"
+                  stroke="none" />
+                <path class="mw" d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path class="mw" d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                <line class="mx" x1="23" y1="9" x2="17" y2="15" />
+                <line class="mx" x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+            <div class="vol-b" id="volBar">
+              <div class="vol-f" id="volFill">
+                <div class="vol-thumb"></div>
+              </div>
+            </div>
+          </div>
+          <span class="q-badge">LOCAL</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctx" id="ctxMenu">
+      <div class="ctx-item" data-act="cover">🖼 设置封面</div>
+      <div class="ctx-item" data-act="lyrics">📝 导入歌词</div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-item" id="ctxMove">
+        📁 移动到 <span class="ctx-arrow">›</span>
+      </div>
+      <div class="ctx-sep"></div>
+      <div class="ctx-item" data-act="fav">♡ 收藏</div>
+      <div class="ctx-item danger" data-act="remove">✕ 移除</div>
+    </div>
+    <div class="ctx-sub" id="ctxSub"></div>
+    <input type="file" id="coverInput" accept="image/*" />
+    <input type="file" id="lyricsInput" accept=".lrc,.txt" />
+    <div class="drop-ov" id="dropOv">
+      <div class="drop-box">
+        <div class="di">📂</div>
+        <h3>释放以添加音乐</h3>
+        <p>MP3 / FLAC / WAV / OGG / AAC / M4A</p>
+      </div>
+    </div>
+
+    <audio id="audio" preload="auto"></audio>
+
+    <script>
+      const audio=document.getElementById('audio');
+      let folders=[{id:'all',name:'全部',icon:'♫',sys:true},{id:'fav',name:'收藏',icon:'♥',sys:true}];
+      let tracks=[],curIdx=-1,playing=false,shuffleOn=false,repeatMode=0,activeFolder='all',showLyrics=false,ctxTrackIdx=-1,dragC=0,uid=0;
+      let savedVol=0.7,isMuted=false,immOpen=false,progDrag=false;
+
+      let actx,analyser,srcNode,freqData;
+      function initAudio(){if(actx)return;actx=new(window.AudioContext||window.webkitAudioContext)();analyser=actx.createAnalyser();analyser.fftSize=128;srcNode=actx.createMediaElementSource(audio);srcNode.connect(analyser);analyser.connect(actx.destination);freqData=new Uint8Array(analyser.frequencyBinCount)}
+
+      /* ── IndexedDB ── */
+      const DB_NAME='harmony_db',DB_VER=1;
+      let db=null;
+      function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('files'))d.createObjectStore('files');if(!d.objectStoreNames.contains('covers'))d.createObjectStore('covers')};r.onsuccess=e=>{db=e.target.result;resolve(db)};r.onerror=()=>reject(r.error)})}
+      function idbPut(storeName,key,val){return new Promise((resolve,reject)=>{if(!db)return reject('no db');const tx=db.transaction(storeName,'readwrite'),st=tx.objectStore(storeName);st.put(val,key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
+      function idbGet(storeName,key){return new Promise((resolve,reject)=>{if(!db)return reject('no db');const tx=db.transaction(storeName,'readonly'),st=tx.objectStore(storeName),req=st.get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+      function idbDel(storeName,key){return new Promise((resolve,reject)=>{if(!db)return reject('no db');const tx=db.transaction(storeName,'readwrite'),st=tx.objectStore(storeName);st.delete(key);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
+      function idbKeys(storeName){return new Promise((resolve,reject)=>{if(!db)return reject('no db');const tx=db.transaction(storeName,'readonly'),st=tx.objectStore(storeName),req=st.getAllKeys();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+
+      /* ── localStorage ── */
+      function saveSettings(){try{const s={vol:audio.volume,shuffleOn,repeatMode,savedVol,isMuted};localStorage.setItem('harmony_settings',JSON.stringify(s))}catch(e){}}
+      function loadSettings(){try{const r=localStorage.getItem('harmony_settings');if(!r)return;const s=JSON.parse(r);if(typeof s.vol==='number')audio.volume=s.vol;if(typeof s.shuffleOn==='boolean')shuffleOn=s.shuffleOn;if(typeof s.repeatMode==='number'){repeatMode=s.repeatMode===2?1:0;const rb=document.getElementById('btnRepeat');rb.classList.toggle('on',!!repeatMode);rb.textContent=repeatMode?'⟳₁':'⟳';rb.title=repeatMode?'单曲循环':'循环播放'}if(typeof s.savedVol==='number')savedVol=s.savedVol;if(typeof s.isMuted==='boolean'){isMuted=s.isMuted;if(isMuted)audio.volume=0}updateMuteIcon();document.getElementById('volFill').style.width=(audio.volume*100)+'%';const sb=document.getElementById('btnShuffle');sb.classList.toggle('on',shuffleOn)}catch(e){}}
+      function saveMeta(){try{const m={folders:folders.filter(f=>!f.sys),tracks:tracks.map(t=>({id:t.id,title:t.title,artist:t.artist,album:t.album,lyrics:t.lyrics,liked:t.liked,duration:t.duration,hasCover:!!t._hasCover,folders:t.folders?[...t.folders]:null})),uid};localStorage.setItem('harmony_meta',JSON.stringify(m))}catch(e){}}
+
+      /* ── METADATA ── */
+      const u32be=(b,o)=>(b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3];
+      const u32le=(b,o)=>b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24);
+      const ss=(b,o)=>((b[o]&0x7F)<<21)|((b[o+1]&0x7F)<<14)|((b[o+2]&0x7F)<<7)|(b[o+3]&0x7F);
+      function readMeta(file,cb){const rd=new FileReader();rd.onload=e=>{const r={title:null,artist:null,album:null,coverUrl:null};try{parse(new Uint8Array(e.target.result),r)}catch(_){}cb(r)};rd.onerror=()=>cb({title:null,artist:null,album:null,coverUrl:null});rd.readAsArrayBuffer(file.slice(0,Math.min(file.size,2097152)))}
+      function parse(b,r){if(b.length>10&&b[0]===0x49&&b[1]===0x44&&b[2]===0x33){parseID3(b,r);const ts=ss(b,6),a=10+ts;if(a+4<=b.length&&b[a]===0x66&&b[a+1]===0x4C&&b[a+2]===0x61&&b[a+3]===0x43)parseFLAC(b.subarray(a),r);return}if(b.length>4&&b[0]===0x66&&b[1]===0x4C&&b[2]===0x61&&b[3]===0x43){parseFLAC(b,r);return}if(b.length>4&&b[0]===0x4F&&b[1]===0x67&&b[2]===0x67&&b[3]===0x53){parseOGG(b,r);return}if(b.length>8&&b[4]===0x66&&b[5]===0x74&&b[6]===0x79&&b[7]===0x70){parseMP4(b,r);return}for(let i=0;i<Math.min(b.length-10,4096);i++)if(b[i]===0x49&&b[i+1]===0x44&&b[i+2]===0x33){parseID3(b.subarray(i),r);return}}
+      function parseID3(b,r){const ver=b[3],fl=b[5],ts=ss(b,6),end=Math.min(10+ts,b.length);let o=10;if(ver===4&&(fl&0x10)){const es=ss(b,o);if(es>0&&o+es<end)o+=es}else if(ver===3&&(fl&0x40)){const es=u32be(b,o);if(es>0&&o+es<end)o+=es}while(o<end-10){const id=String.fromCharCode(b[o],b[o+1],b[o+2],b[o+3]);if(id.charCodeAt(0)===0)break;const fs=ver===4?ss(b,o+4):u32be(b,o+4);if(fs<=0||o+10+fs>end)break;const d=b.slice(o+10,o+10+fs);if(id==='TIT2'&&!r.title)r.title=decTxt(d);else if(id==='TPE1'&&!r.artist)r.artist=decTxt(d);else if(id==='TALB'&&!r.album)r.album=decTxt(d);else if(id==='APIC'&&!r.coverUrl)r.coverUrl=decAPIC(d);o+=10+fs}}
+      function decTxt(d){if(!d||d.length<2)return null;const e=d[0];const td=e===1?new TextDecoder('utf-16'):e===2?new TextDecoder('utf-16be'):e===3?new TextDecoder('utf-8'):new TextDecoder('iso-8859-1');let t;try{t=td.decode(d.slice(1))}catch(_){return null}const ni=t.indexOf('\0');if(ni!==-1)t=t.substring(0,ni);return t.trim()||null}
+      function decAPIC(d){if(d.length<10)return null;const e=d[0];let o=1,mime='';while(o<d.length&&d[o]!==0){mime+=String.fromCharCode(d[o]);o++}o++;if(o>=d.length)return null;o++;if(e===1||e===2){while(o<d.length-1){if(d[o]===0&&d[o+1]===0){o+=2;break}o+=2}}else{while(o<d.length&&d[o]!==0)o++;o++}if(o>=d.length-4||d.length-o<8)return null;try{return URL.createObjectURL(new Blob([d.slice(o)],{type:mime||'image/jpeg'}))}catch(_){return null}}
+      function parseFLAC(b,r){let o=4;while(o+4<b.length){const last=b[o]&0x80,type=b[o]&0x7F,len=(b[o+1]<<16)|(b[o+2]<<8)|b[o+3];o+=4;if(len<0||o+len>b.length)break;const blk=b.subarray(o,o+len);if(type===4)parseVorbisCmt(blk,r);else if(type===6&&!r.coverUrl)r.coverUrl=parseFLACPic(blk);o+=len;if(last)break}}
+      function parseVorbisCmt(d,r){let o=0;try{const vl=u32le(d,o);o+=4+vl;if(o+4>d.length)return;const n=u32le(d,o);o+=4;for(let i=0;i<n&&o+4<=d.length;i++){const cl=u32le(d,o);o+=4;if(cl<0||o+cl>d.length)break;const c=new TextDecoder('utf-8').decode(d.slice(o,o+cl));o+=cl;const eq=c.indexOf('=');if(eq>0){const k=c.substring(0,eq).toUpperCase(),v=c.substring(eq+1);if(k==='TITLE'&&!r.title)r.title=v;else if(k==='ARTIST'&&!r.artist)r.artist=v;else if(k==='ALBUMARTIST'&&!r.artist)r.artist=v;else if(k==='ALBUM'&&!r.album)r.album=v;else if(k==='METADATA_BLOCK_PICTURE'&&!r.coverUrl){try{const pd=Uint8Array.from(atob(v),ch=>ch.charCodeAt(0));r.coverUrl=parseFLACPic(pd)}catch(_){}}}}}catch(_){}}
+      function parseFLACPic(d){try{if(d.length<32)return null;let o=4;const ml=u32be(d,o);o+=4;if(ml<0||ml>200)return null;const mime=new TextDecoder('ascii').decode(d.slice(o,o+ml));o+=ml;const dl=u32be(d,o);o+=4;if(dl<0||dl>1000)return null;o+=dl;o+=16;const sz=u32be(d,o);o+=4;if(sz<=8||o+sz>d.length)return null;return URL.createObjectURL(new Blob([d.slice(o,o+sz)],{type:mime||'image/jpeg'}))}catch(_){return null}}
+      function parseOGG(b,r){for(let i=0;i<Math.min(b.length-7,65536);i++){if(b[i]===3&&b[i+1]===0x76&&b[i+2]===0x6F&&b[i+3]===0x72&&b[i+4]===0x62&&b[i+5]===0x69&&b[i+6]===0x73){parseVorbisCmt(b.subarray(i+7),r);return}}}
+      function parseMP4(b,r){_mp4w(b,0,b.length,r,0)}
+      function _mp4w(b,s,e,r,d){if(d>6)return;let o=s;while(o+8<=e){const sz=u32be(b,o);if(sz<8||o+sz>e)break;const tp=String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7]);if(tp==='moov'||tp==='udta')_mp4w(b,o+8,o+sz,r,d+1);else if(tp==='meta'){if(o+12<=e)_mp4w(b,o+12,o+sz,r,d+1)}else if(tp==='ilst')parseIlst(b.subarray(o+8,o+sz),r);o+=sz}}
+      function parseIlst(b,r){let o=0;while(o+8<=b.length){const sz=u32be(b,o);if(sz<8||o+sz>b.length)break;const tp=String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7]);const inner=b.subarray(o+8,o+sz);if(tp==='\xa9nam'&&!r.title)r.title=ilstTxt(inner);else if(tp==='\xa9ART'&&!r.artist)r.artist=ilstTxt(inner);else if(tp==='\xa9alb'&&!r.album)r.album=ilstTxt(inner);else if(tp==='aART'&&!r.artist)r.artist=ilstTxt(inner);else if(tp==='covr'&&!r.coverUrl)r.coverUrl=ilstPic(inner);o+=sz}}
+      function ilstAtom(b,t){let o=0;while(o+8<=b.length){const sz=u32be(b,o);if(sz<8||o+sz>b.length)break;if(String.fromCharCode(b[o+4],b[o+5],b[o+6],b[o+7])===t)return b.subarray(o+8,o+sz);o+=sz}return null}
+      function ilstTxt(b){const d=ilstAtom(b,'data');if(!d||d.length<16)return null;if(u32be(d,4)!==1)return null;try{return new TextDecoder('utf-8').decode(d.slice(16)).replace(/\0/g,'').trim()||null}catch(_){return null}}
+      function ilstPic(b){const d=ilstAtom(b,'data');if(!d||d.length<16)return null;const fmt=u32be(d,4);try{return URL.createObjectURL(new Blob([d.slice(16)],{type:fmt===14?'image/png':'image/jpeg'}))}catch(_){return null}}
+
+      /* ── FILES ── */
+      async function handleFiles(files){const af=[...files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|wav|flac|ogg|aac|m4a|wma|opus|ape|wv)$/i.test(f.name));if(!af.length)return;const si=tracks.length;for(const file of af){const id=++uid,nm=file.name.replace(/\.[^.]+$/,'');let title=nm,artist='未知艺术家';const m=nm.match(/^(.+?)\s*[-–—]\s*(.+)$/);if(m){artist=m[1].trim();title=m[2].trim()}const t={id,title,artist,album:'',url:URL.createObjectURL(file),coverUrl:null,lyrics:null,liked:false,duration:null,coverManual:false,_hasCover:false};tracks.push(t);idbPut('files',id,file).catch(()=>{})}uid=Math.max(uid,tracks.reduce((mx,t)=>Math.max(mx,t.id||0),0));renderAll();if(curIdx===-1)loadTrack(si);for(let i=0;i<af.length;i++){const idx=si+i,tid=tracks[idx].id;readMeta(af[i],async meta=>{const ci=tracks.findIndex(t=>t.id===tid);if(ci===-1)return;const t=tracks[ci];let ch=false;if(meta.title){t.title=meta.title;ch=true}if(meta.artist){t.artist=meta.artist;ch=true}if(meta.album){t.album=meta.album;ch=true}if(meta.coverUrl&&!t.coverManual){t.coverUrl=meta.coverUrl;t._hasCover=true;ch=true;fetch(meta.coverUrl).then(r=>r.blob()).then(b=>idbPut('covers','cover_'+tid,b)).catch(()=>{})}if(ch){renderTracks();if(ci===curIdx)updateNowUI()}saveMeta()})}saveMeta()}
+
+      /* ── IDB Cleanup ── */
+      async function removeTrackFromDB(t){try{await idbDel('files',t.id);if(t._hasCover)await idbDel('covers','cover_'+t.id)}catch(e){}}
+
+      /* ══════════════════════════════════════
+         PARTICLES — shared draw function
+         ══════════════════════════════════════ */
+      const AR=201,AG=168,AB=76;
+      function mkP(w,h){const p=[];for(let i=0;i<250;i++)p.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.4,a:Math.random()*.25+.05,p:Math.random()*Math.PI*2,ps:Math.random()*.012+.004,hs:Math.random()*60-30,wf:Math.random()*.003+.001,wp:Math.random()*Math.PI*2});const d=[];for(let i=0;i<200;i++)d.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,r:Math.random()*.6+.15,a:Math.random()*.12+.02,p:Math.random()*Math.PI*2,ps:Math.random()*.02+.008});const s=[];for(let i=0;i<60;i++)s.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.8,a:0,ta:Math.random()*.4+.1,ts:Math.random()*.015+.005,ph:Math.random()*Math.PI*2});return{pts:p,dust:d,stars:s}}
+      function drawP(ctx,w,h,P){ctx.clearRect(0,0,w,h);const t=Date.now();for(const p of P.dust){p.x+=p.vx;p.y+=p.vy;p.p+=p.ps;if(p.x<-5)p.x=w+5;if(p.x>w+5)p.x=-5;if(p.y<-5)p.y=h+5;if(p.y>h+5)p.y=-5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${AR},${AG},${AB},${p.a*(.5+.5*Math.sin(p.p))})`;ctx.fill()}for(const p of P.pts){p.x+=p.vx+Math.sin(t*p.wf+p.wp)*.15;p.y+=p.vy+Math.cos(t*p.wf*.8+p.wp)*.12;p.p+=p.ps;if(p.x<-10)p.x=w+10;if(p.x>w+10)p.x=-10;if(p.y<-10)p.y=h+10;if(p.y>h+10)p.y=-10;const a=p.a*(.5+.5*Math.sin(p.p)),hr=Math.min(255,Math.max(0,AR+p.hs)),hg=Math.min(255,Math.max(0,AG+p.hs*.5)),hb=Math.min(255,Math.max(0,AB+p.hs*.3));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(${hr},${hg},${hb},${a})`;ctx.fill();if(p.r>1){ctx.beginPath();ctx.arc(p.x,p.y,p.r*3,0,Math.PI*2);ctx.fillStyle=`rgba(${hr},${hg},${hb},${a*.12})`;ctx.fill()}}for(let i=0;i<P.pts.length;i+=2)for(let j=i+1;j<P.pts.length;j+=2){const dx=P.pts[i].x-P.pts[j].x,dy=P.pts[i].y-P.pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<140){ctx.beginPath();ctx.moveTo(P.pts[i].x,P.pts[i].y);ctx.lineTo(P.pts[j].x,P.pts[j].y);ctx.strokeStyle=`rgba(${AR},${AG},${AB},${(1-d/140)*.06})`;ctx.lineWidth=.5;ctx.stroke()}}for(const s of P.stars){s.ph+=s.ts;s.a=s.ta*(.3+.7*(.5+.5*Math.sin(s.ph)));const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*4);g.addColorStop(0,`rgba(${Math.min(255,AR+60)},${Math.min(255,AG+60)},${Math.min(255,AB+60)},${s.a})`);g.addColorStop(.3,`rgba(${AR},${AG},${AB},${s.a*.3})`);g.addColorStop(1,`rgba(${AR},${AG},${AB},0)`);ctx.beginPath();ctx.arc(s.x,s.y,s.r*4,0,Math.PI*2);ctx.fillStyle=g;ctx.fill()}const tm=t/1000;for(let i=0;i<5;i++){const cx=w*(.15+i*.18)+Math.sin(tm*.18+i*1.3)*70,cy=h*(.2+i*.15)+Math.cos(tm*.13+i*2.1)*50,r=70+Math.sin(tm*.25+i)*35,ra=.018+.008*Math.sin(tm*.4+i);ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=`rgba(${AR},${AG},${AB},${ra})`;ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,r*.55,0,Math.PI*2);ctx.strokeStyle=`rgba(${AR},${AG},${AB},${ra*.5})`;ctx.lineWidth=.5;ctx.stroke();ctx.setLineDash([4,8]);ctx.beginPath();ctx.arc(cx,cy,r*1.4,0,Math.PI*2);ctx.strokeStyle=`rgba(${AR},${AG},${AB},${ra*.3})`;ctx.lineWidth=.5;ctx.stroke();ctx.setLineDash([])}}
+
+      /* Main canvas */
+      const bgC=document.getElementById('bgCanvas'),bgX=bgC.getContext('2d');
+      let mainP;
+      function rBg(){const r=bgC.parentElement.getBoundingClientRect();bgC.width=r.width*devicePixelRatio;bgC.height=r.height*devicePixelRatio;bgC.style.width=r.width+'px';bgC.style.height=r.height+'px';bgX.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);mainP=mkP(r.width,r.height)}
+      function dMain(){requestAnimationFrame(dMain);if(immOpen)return;const w=bgC.width/devicePixelRatio,h=bgC.height/devicePixelRatio;drawP(bgX,w,h,mainP)}
+      rBg();dMain();addEventListener('resize',rBg);
+
+      /* Immersion canvas */
+      const immCvs=document.getElementById('immCanvas'),immX=immCvs.getContext('2d');
+      let immP=null;
+      function initImmBg(){const r=immCvs.parentElement.getBoundingClientRect();immCvs.width=r.width*devicePixelRatio;immCvs.height=r.height*devicePixelRatio;immCvs.style.width=r.width+'px';immCvs.style.height=r.height+'px';immX.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);immP=mkP(r.width,r.height)}
+      function dImm(){if(!immOpen)return;requestAnimationFrame(dImm);const w=immCvs.width/devicePixelRatio,h=immCvs.height/devicePixelRatio;drawP(immX,w,h,immP)}
+
+      /* Immersion visualizer */
+      const immViz=document.getElementById('immViz'),immVizX=immViz.getContext('2d');
+      function rImmViz(){const wrap=document.querySelector('.imm-viz-wrap');if(!wrap)return;const r=wrap.getBoundingClientRect();immViz.width=r.width*devicePixelRatio;immViz.height=r.height*devicePixelRatio;immViz.style.width=r.width+'px';immViz.style.height=r.height+'px';immVizX.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+      function dImmViz(){if(!immOpen)return;requestAnimationFrame(dImmViz);const w=immViz.width/devicePixelRatio,h=immViz.height/devicePixelRatio;immVizX.clearRect(0,0,w,h);if(!analyser||!playing){const n=64,bw=w/n*.6,gap=w/n;for(let i=0;i<n;i++){immVizX.fillStyle='rgba(201,168,76,.1)';immVizX.fillRect(i*gap+gap*.2,h-(2+Math.sin(Date.now()/1000+i*.3)*2),bw,2+Math.sin(Date.now()/1000+i*.3)*2)}return}analyser.getByteFrequencyData(freqData);const n=freqData.length,bw=w/n*.6,gap=w/n;for(let i=0;i<n;i++){const v=freqData[i]/255,bh=v*h*.9+1,x=i*gap+gap*.2;const g=immVizX.createLinearGradient(x,h,x,h-bh);g.addColorStop(0,'rgba(201,168,76,.7)');g.addColorStop(1,'rgba(232,197,71,.15)');immVizX.fillStyle=g;immVizX.fillRect(x,h-bh,bw,bh)}}
+
+      /* ── DRAG: Progress Bar ── */
+      const pbarEl=document.getElementById('pbar');
+      function updateProg(e){if(!audio.duration)return;const r=pbarEl.getBoundingClientRect(),pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));audio.currentTime=pct*audio.duration;document.getElementById('pfill').style.width=(pct*100)+'%';document.getElementById('timeCur').textContent=fmtT(pct*audio.duration)}
+      pbarEl.addEventListener('mousedown',e=>{progDrag=true;pbarEl.classList.add('dragging');updateProg(e)});
+      pbarEl.addEventListener('touchstart',e=>{progDrag=true;pbarEl.classList.add('dragging');updateProg(e.touches[0])},{passive:true});
+
+      /* ── DRAG: Volume Bar ── */
+      let volDrag=false;
+      const volBarEl=document.getElementById('volBar');
+      function updateVol(e){const r=volBarEl.getBoundingClientRect(),pct=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));audio.volume=pct;document.getElementById('volFill').style.width=(pct*100)+'%';isMuted=pct===0;updateMuteIcon();saveSettings()}
+      volBarEl.addEventListener('mousedown',e=>{volDrag=true;volBarEl.classList.add('dragging');updateVol(e)});
+      volBarEl.addEventListener('touchstart',e=>{volDrag=true;volBarEl.classList.add('dragging');updateVol(e.touches[0])},{passive:true});
+
+      document.addEventListener('mousemove',e=>{if(progDrag)updateProg(e);if(volDrag)updateVol(e)});
+      document.addEventListener('touchmove',e=>{if(progDrag)updateProg(e.touches[0]);if(volDrag)updateVol(e.touches[0])},{passive:true});
+      document.addEventListener('mouseup',()=>{progDrag=false;volDrag=false;pbarEl.classList.remove('dragging');volBarEl.classList.remove('dragging')});
+      document.addEventListener('touchend',()=>{progDrag=false;volDrag=false;pbarEl.classList.remove('dragging');volBarEl.classList.remove('dragging')});
+
+      /* ── MUTE ── */
+      function updateMuteIcon(){document.getElementById('btnMute').classList.toggle('muted',isMuted)}
+      document.getElementById('btnMute').onclick=function(){if(isMuted){audio.volume=savedVol;isMuted=false}else{savedVol=audio.volume||0.7;audio.volume=0;isMuted=true}document.getElementById('volFill').style.width=(audio.volume*100)+'%';updateMuteIcon();saveSettings()};
+
+      /* ── IMMERSION ── */
+      function openImm(){const t=curIdx>=0?tracks[curIdx]:null;const ia=document.getElementById('immArt');if(t&&t.coverUrl)ia.innerHTML=`<img src="${t.coverUrl}">`;else ia.innerHTML='<div class="aph"><div class="disc"></div></div>';document.getElementById('immTitle').textContent=t?t.title:'—';document.getElementById('immArtist').textContent=t?t.artist:'—';document.getElementById('immAlbum').textContent=t&&t.album?t.album:'';document.getElementById('immView').style.display='';document.getElementById('immView').classList.add('open');immOpen=true;initImmBg();dImm();rImmViz();dImmViz();document.getElementById('immArtWrap').classList.toggle('playing',playing)}
+      function closeImm(){document.getElementById('immView').classList.remove('open');immOpen=false}
+      document.getElementById('btnImm').onclick=openImm;
+      document.getElementById('immCloseSub').onclick=closeImm;
+
+
+      /* ── MOBILE SIDEBAR ── */
+      let sideOpen=false;
+      function toggleSide(){sideOpen=!sideOpen;document.getElementById('sidebar').classList.toggle('open',sideOpen);document.getElementById('sidebarOverlay').classList.toggle('vis',sideOpen);document.getElementById('menuBtn').textContent=sideOpen?'✕':'☰'}
+      document.getElementById('menuBtn').onclick=toggleSide;
+      document.getElementById('sidebarOverlay').onclick=toggleSide;
+      addEventListener('resize',()=>{if(innerWidth>768&&sideOpen)toggleSide()});
+
+      /* ── UI ── */
+      document.getElementById('fLeft').onclick=()=>document.getElementById('folderBar').scrollBy({left:-120,behavior:'smooth'});
+      document.getElementById('fRight').onclick=()=>document.getElementById('folderBar').scrollBy({left:120,behavior:'smooth'});
+
+      function renderFolders(){const bar=document.getElementById('folderBar');bar.innerHTML='';folders.forEach(f=>{const el=document.createElement('div');el.className='ftab'+(activeFolder===f.id?' active':'');const cnt=f.id==='all'?tracks.length:f.id==='fav'?tracks.filter(t=>t.liked).length:tracks.filter(t=>t.folders&&t.folders.has(f.id)).length;el.innerHTML=f.icon+' '+f.name+'<span class="fc">'+cnt+'</span>';el.onclick=()=>{activeFolder=f.id;renderAll()};if(!f.sys)el.oncontextmenu=e=>{e.preventDefault();if(confirm('重命名 "'+f.name+'"？\n（取消则删除）')){const nm=prompt('新名称',f.name);if(nm&&nm.trim()){f.name=nm.trim();renderFolders();saveMeta()}}else if(confirm('删除文件夹 "'+f.name+'"？')){folders=folders.filter(x=>x.id!==f.id);tracks.forEach(t=>{if(t.folders)t.folders.delete(f.id)});if(activeFolder===f.id)activeFolder='all';renderAll();saveMeta()}};bar.appendChild(el)});const btn=document.createElement('button');btn.className='ftab-new';btn.textContent='+';btn.onclick=()=>{const inp=document.createElement('input');inp.className='ftab-input';inp.placeholder='文件夹名';btn.replaceWith(inp);inp.focus();const fin=()=>{const nm=inp.value.trim();if(nm){folders.push({id:'f'+Date.now(),name:nm,icon:'📁',sys:false});renderFolders();saveMeta()}else renderFolders()};inp.onkeydown=ev=>{if(ev.key==='Enter')fin();if(ev.key==='Escape')renderFolders()};inp.onblur=fin};bar.appendChild(btn)}
+      function getFiltered(){let list=tracks.map((t,i)=>({t,i}));const q=document.getElementById('searchInput').value.trim().toLowerCase();if(q){list=list.filter(x=>x.t.title.toLowerCase().includes(q)||x.t.artist.toLowerCase().includes(q)||(x.t.album&&x.t.album.toLowerCase().includes(q)))}if(activeFolder==='fav')list=list.filter(x=>x.t.liked);else if(activeFolder!=='all')list=list.filter(x=>x.t.folders&&x.t.folders.has(activeFolder));return list}
+
+      function renderTracks(){const list=document.getElementById('tracklist');list.querySelectorAll('.ti').forEach(e=>e.remove());const f=getFiltered();document.getElementById('emptyState').style.display=f.length?'none':'flex';f.forEach(({t,i})=>{const d=document.createElement('div');d.className='ti'+(i===curIdx?' active':'')+(i===curIdx&&playing?' is-playing':'');d.draggable=true;d.dataset.idx=i;const art=t.coverUrl?`<img src="${t.coverUrl}">`:`<div class="ph"><span style="color:${sClr(t.title)}">♪</span></div>`;const badges=[];if(t.lyrics)badges.push('<span class="ti-badge">词</span>');d.innerHTML=`<div class="ti-art">${art}<div class="playing-bars"><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div></div></div><div class="ti-info"><div class="ti-title">${esc(t.title)}</div><div class="ti-artist">${esc(t.artist)}</div></div>${badges.length?'<div class="ti-badges">'+badges.join('')+'</div>':''}<span class="ti-dur">${t.duration||''}</span>`;d.onclick=()=>{loadTrack(i);doPlay()};d.oncontextmenu=e=>{e.preventDefault();openCtx(e,i)};
+        /* Drag & drop */
+        d.addEventListener('dragstart',e=>{e.stopPropagation();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i));d.classList.add('dragging')});d.addEventListener('dragend',e=>{e.stopPropagation();d.classList.remove('dragging');list.querySelectorAll('.ti').forEach(el=>el.classList.remove('drag-over'))});d.addEventListener('dragover',e=>{e.stopPropagation();e.preventDefault();e.dataTransfer.dropEffect='move';d.classList.add('drag-over')});d.addEventListener('dragleave',e=>{e.stopPropagation();d.classList.remove('drag-over')});d.addEventListener('drop',e=>{e.stopPropagation();e.preventDefault();d.classList.remove('drag-over');const from=parseInt(e.dataTransfer.getData('text/plain'));if(isNaN(from)||from===i)return;const moved=tracks.splice(from,1)[0];tracks.splice(i,0,moved);if(curIdx===from)curIdx=i;else if(from<curIdx&&i>=curIdx)curIdx--;else if(from>curIdx&&i<=curIdx)curIdx++;renderAll();saveMeta()});
+        list.appendChild(d)});document.getElementById('trackCount').textContent=tracks.length+' 首歌曲'}
+      function renderAll(){renderFolders();renderTracks();updateNowUI()}
+
+      function loadTrack(idx){if(idx<0||idx>=tracks.length)return;curIdx=idx;const t=tracks[idx];audio.src=t.url;audio.load();updateNowUI();renderTracks();if(sideOpen&&innerWidth<=768)toggleSide()}
+      function updateNowUI(){const t=curIdx>=0?tracks[curIdx]:null;document.getElementById('nowTitle').textContent=t?t.title:'等待播放';document.getElementById('nowArtist').textContent=t?t.artist:'导入音乐开始享受';document.getElementById('nowAlbum').textContent=t&&t.album?t.album:'';document.getElementById('plTitle').textContent=t?t.title:'—';document.getElementById('plArtist').textContent=t?t.artist:'—';document.getElementById('lyrTitle').textContent=t?t.title:'—';document.getElementById('lyrArtist').textContent=t?t.artist:'—';document.title=(t?t.title+' — ':'')+'iMusic';const ai=document.getElementById('artImg'),ap=document.getElementById('artPh'),pa=document.getElementById('plArt'),la=document.getElementById('lyrArt'),lb=document.getElementById('lyrBg');if(t&&t.coverUrl){ai.src=t.coverUrl;ai.style.display='block';ap.style.display='none';pa.innerHTML=`<img src="${t.coverUrl}">`;la.innerHTML=`<img src="${t.coverUrl}">`;lb.innerHTML=`<img src="${t.coverUrl}">`}else{ai.style.display='none';ap.style.display='flex';pa.innerHTML='<div style="width:100%;height:100%;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:.9rem">♪</div>';la.innerHTML='<div style="width:100%;height:100%;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--t3)">♪</div>';lb.innerHTML='<div class="lyr-bg-ph"></div>'}document.getElementById('btnLike').className=(t&&t.liked)?'btn-like on':'btn-like';document.getElementById('btnLike').textContent=(t&&t.liked)?'♥':'♡';if(immOpen){const ia=document.getElementById('immArt');if(t&&t.coverUrl)ia.innerHTML=`<img src="${t.coverUrl}">`;else ia.innerHTML='<div class="aph"><div class="disc"></div></div>';document.getElementById('immTitle').textContent=t?t.title:'—';document.getElementById('immArtist').textContent=t?t.artist:'—';document.getElementById('immAlbum').textContent=t&&t.album?t.album:''}}
+
+      function doPlay(){if(curIdx<0||!tracks.length)return;initAudio();audio.play();playing=true;document.getElementById('btnPlay').textContent='⏸';document.getElementById('albumWrap').classList.add('playing');renderTracks();if(immOpen)document.getElementById('immArtWrap').classList.add('playing');}
+      function doPause(){audio.pause();playing=false;document.getElementById('btnPlay').textContent='▶';document.getElementById('albumWrap').classList.remove('playing');renderTracks();if(immOpen)document.getElementById('immArtWrap').classList.remove('playing');}
+      function togglePlay(){playing?doPause():doPlay()}
+      function nextTrack(){if(!tracks.length)return;let n=shuffleOn?Math.floor(Math.random()*tracks.length):(curIdx+1)%tracks.length;loadTrack(n);if(playing)doPlay()}
+      function prevTrack(){if(!tracks.length)return;if(audio.currentTime>3){audio.currentTime=0;return}let n=shuffleOn?Math.floor(Math.random()*tracks.length):(curIdx-1+tracks.length)%tracks.length;loadTrack(n);if(playing)doPlay()}
+
+      audio.addEventListener('loadedmetadata',()=>{document.getElementById('timeTot').textContent=fmtT(audio.duration);if(curIdx>=0){tracks[curIdx].duration=fmtT(audio.duration);renderTracks()}});
+      audio.addEventListener('timeupdate',()=>{if(progDrag)return;if(!audio.duration)return;document.getElementById('pfill').style.width=(audio.currentTime/audio.duration*100)+'%';document.getElementById('timeCur').textContent=fmtT(audio.currentTime);if(showLyrics)syncLyr();});
+      audio.addEventListener('ended',()=>{if(repeatMode){audio.currentTime=0;doPlay()}else nextTrack()});
+
+      function fmtT(s){if(!s||isNaN(s))return'0:00';const m=Math.floor(s/60),sc=Math.floor(s%60);return m+':'+(sc<10?'0':'')+sc}
+      function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+      function sClr(s){let h=0;for(let i=0;i<s.length;i++)h=s.charCodeAt(i)+((h<<5)-h);return`hsl(${h%360},40%,55%)`}
+
+      document.getElementById('btnPlay').onclick=togglePlay;
+      document.getElementById('btnNext').onclick=nextTrack;
+      document.getElementById('btnPrev').onclick=prevTrack;
+      document.getElementById('btnShuffle').onclick=function(){shuffleOn=!shuffleOn;this.classList.toggle('on',shuffleOn);saveSettings()};
+      document.getElementById('btnRepeat').onclick=function(){repeatMode=repeatMode?0:1;this.classList.toggle('on',!!repeatMode);this.textContent=repeatMode?'⟳₁':'⟳';this.title=repeatMode?'单曲循环':'循环播放';saveSettings()};
+      document.getElementById('btnLike').onclick=function(){if(curIdx<0)return;tracks[curIdx].liked=!tracks[curIdx].liked;updateNowUI();renderTracks();renderFolders();saveMeta()};
+
+      /* Search */
+      document.getElementById('searchInput').addEventListener('input',function(){const v=this.value.trim();document.getElementById('searchClear').classList.toggle('vis',v.length>0);renderTracks()});
+      document.getElementById('searchClear').onclick=function(){const si=document.getElementById('searchInput');si.value='';si.focus();this.classList.remove('vis');renderTracks()};
+
+      document.getElementById('btnLyr').onclick=function(){showLyrics=!showLyrics;this.classList.toggle('on',showLyrics);document.getElementById('lyrView').classList.toggle('open',showLyrics);document.getElementById('artView').style.display=showLyrics?'none':'flex';if(showLyrics)renderLyr()};
+      document.getElementById('btnLyrClose').onclick=()=>{showLyrics=false;document.getElementById('btnLyr').classList.remove('on');document.getElementById('lyrView').classList.remove('open');document.getElementById('artView').style.display='flex'};
+      function renderLyr(){const t=curIdx>=0?tracks[curIdx]:null;const no=document.getElementById('lyrNo'),ln=document.getElementById('lyrLines');if(!t||!t.lyrics){no.style.display='flex';ln.style.display='none';return}no.style.display='none';ln.style.display='block';ln.querySelectorAll('.lyr-line').forEach(e=>e.remove());const sp=ln.querySelectorAll('.lyr-spacer')[1];t.lyrics.forEach((l,i)=>{const el=document.createElement('div');el.className='lyr-line';el.textContent=l.text;el.onclick=()=>{audio.currentTime=l.time;if(!playing)doPlay()};ln.insertBefore(el,sp)});const b=document.createElement('div');b.className='lyr-spacer';b.style.height='40vh';ln.appendChild(b)}
+      function syncLyr(){const t=curIdx>=0?tracks[curIdx]:null;if(!t||!t.lyrics||!showLyrics)return;let a=0;for(let i=t.lyrics.length-1;i>=0;i--){if(audio.currentTime>=t.lyrics[i].time){a=i;break}}const c=document.getElementById('lyrScroll'),ls=c.querySelectorAll('.lyr-line');ls.forEach((el,i)=>{el.classList.remove('active','passed');if(i<a)el.classList.add('passed');if(i===a)el.classList.add('active')});const ae=ls[a];if(ae){const cr=c.getBoundingClientRect(),ar=ae.getBoundingClientRect();c.scrollTop+=ar.top-cr.top-cr.height/2+ar.height/2}}
+
+      const ctxM=document.getElementById('ctxMenu'),ctxS=document.getElementById('ctxSub');
+      function openCtx(e,i){ctxTrackIdx=i;ctxM.querySelector('[data-act="fav"]').textContent=tracks[i].liked?'♥ 取消收藏':'♡ 收藏';ctxM.classList.add('open');ctxS.classList.remove('open');posCtx(ctxM,e.clientX,e.clientY)}
+      function posCtx(el,x,y){el.style.left=x+'px';el.style.top=y+'px';requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.right>innerWidth)el.style.left=(x-r.width)+'px';if(r.bottom>innerHeight)el.style.top=(y-r.height)+'px'})}
+      document.addEventListener('click',()=>{ctxM.classList.remove('open');ctxS.classList.remove('open')});
+      ctxM.querySelectorAll('[data-act]').forEach(el=>{el.onclick=e=>{e.stopPropagation();const a=el.dataset.act,t=tracks[ctxTrackIdx];if(a==='cover')document.getElementById('coverInput').click();if(a==='lyrics')document.getElementById('lyricsInput').click();if(a==='fav'){t.liked=!t.liked;updateNowUI();renderAll();saveMeta()}if(a==='remove'){URL.revokeObjectURL(t.url);if(t.coverUrl&&!t.coverManual)URL.revokeObjectURL(t.coverUrl);removeTrackFromDB(t);tracks.splice(ctxTrackIdx,1);if(curIdx===ctxTrackIdx){doPause();audio.src='';curIdx=-1;updateNowUI()}else if(curIdx>ctxTrackIdx)curIdx--;renderAll();saveMeta()}ctxM.classList.remove('open');ctxS.classList.remove('open')}});
+      document.getElementById('ctxMove').onclick=e=>{e.stopPropagation();const c=folders.filter(f=>!f.sys);if(!c.length){alert('还没有自定义文件夹');return}const t=tracks[ctxTrackIdx];ctxS.innerHTML='';c.forEach(f=>{const inF=t.folders&&t.folders.has(f.id);const it=document.createElement('div');it.className='ctx-item';it.innerHTML=`${f.icon||'📁'} ${esc(f.name)} ${inF?'<span class="ctx-check">✓</span>':''}`;it.onclick=ev=>{ev.stopPropagation();if(!t.folders)t.folders=new Set();if(inF)t.folders.delete(f.id);else t.folders.add(f.id);ctxM.classList.remove('open');ctxS.classList.remove('open');renderAll();saveMeta()};ctxS.appendChild(it)});const mr=document.getElementById('ctxMove').getBoundingClientRect();ctxS.style.left=(mr.right+4)+'px';ctxS.style.top=mr.top+'px';ctxS.classList.add('open');requestAnimationFrame(()=>{const r=ctxS.getBoundingClientRect();if(r.right>innerWidth)ctxS.style.left=(mr.left-r.width-4)+'px';if(r.bottom>innerHeight)ctxS.style.top=(innerHeight-r.height-8)+'px'})};
+      document.getElementById('coverInput').addEventListener('change',function(){if(!this.files[0]||ctxTrackIdx<0)return;const t=tracks[ctxTrackIdx];if(t.coverUrl&&!t.coverManual)URL.revokeObjectURL(t.coverUrl);t.coverUrl=URL.createObjectURL(this.files[0]);t.coverManual=true;t._hasCover=true;idbPut('covers','cover_'+t.id,this.files[0]).catch(()=>{});updateNowUI();renderTracks();saveMeta();this.value=''});
+      document.getElementById('lyricsInput').addEventListener('change',function(){if(!this.files[0]||ctxTrackIdx<0)return;const rd=new FileReader();rd.onload=e=>{tracks[ctxTrackIdx].lyrics=parseLRC(e.target.result);renderTracks();if(ctxTrackIdx===curIdx&&showLyrics)renderLyr();saveMeta()};rd.readAsText(this.files[0]);this.value=''});
+      function parseLRC(text){const ls=text.split('\n'),res=[];for(const l of ls){const ms=[...l.matchAll(/\[(\d{2}):(\d{2})[.:](\d{2,3})\]/g)];const t=l.replace(/\[\d{2}:\d{2}[.:]\d{2,3}\]/g,'').trim();if(!t||!ms.length)continue;for(const m of ms){res.push({time:+m[1]*60+ +m[2]+ +m[3]/(m[3].length===3?1000:100),text:t})}}res.sort((a,b)=>a.time-b.time);return res.length?res:null}
+
+      const dropOv=document.getElementById('dropOv');
+      document.addEventListener('dragenter',e=>{e.preventDefault();if(e.dataTransfer.types&&e.dataTransfer.types.includes('Files')){dragC++;dropOv.classList.add('vis')}});
+      document.addEventListener('dragleave',e=>{e.preventDefault();if(e.dataTransfer.types&&e.dataTransfer.types.includes('Files')){dragC--;if(dragC<=0){dragC=0;dropOv.classList.remove('vis')}}});
+      document.addEventListener('dragover',e=>{if(e.dataTransfer.types&&!e.dataTransfer.types.includes('Files'))return;e.preventDefault()});
+      document.addEventListener('drop',e=>{if(!e.dataTransfer.types||!e.dataTransfer.types.includes('Files'))return;e.preventDefault();dragC=0;dropOv.classList.remove('vis');if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files)});
+      document.getElementById('fileInput').addEventListener('change',function(){handleFiles(this.files);this.value=''});
+      document.getElementById('fileInput2').addEventListener('change',function(){handleFiles(this.files);this.value=''});
+      document.getElementById('btnClear').onclick=async ()=>{if(!tracks.length)return;if(!confirm('清空所有 '+tracks.length+' 首歌曲？'))return;for(const t of tracks){URL.revokeObjectURL(t.url);if(t.coverUrl&&!t.coverManual)URL.revokeObjectURL(t.coverUrl);await removeTrackFromDB(t)}tracks=[];curIdx=-1;doPause();audio.src='';updateNowUI();document.getElementById('timeCur').textContent='0:00';document.getElementById('timeTot').textContent='0:00';document.getElementById('pfill').style.width='0%';document.getElementById('artImg').style.display='none';document.getElementById('artPh').style.display='flex';document.title='iMusic';renderAll();saveMeta()};
+
+      /* Main visualizer */
+      const cv=document.getElementById('visualizer'),cx=cv.getContext('2d');
+      function rCv(){const r=cv.parentElement.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;cx.scale(2,2)}
+      rCv();addEventListener('resize',rCv);
+      function dViz(){requestAnimationFrame(dViz);const w=cv.width/2,h=cv.height/2;cx.clearRect(0,0,w,h);if(!analyser||!playing){const n=64,bw=w/n*.6,gap=w/n;for(let i=0;i<n;i++){cx.fillStyle='rgba(201,168,76,.12)';cx.fillRect(i*gap+gap*.2,h-(2+Math.sin(Date.now()/1000+i*.3)*2),bw,2+Math.sin(Date.now()/1000+i*.3)*2)}return}analyser.getByteFrequencyData(freqData);const n=freqData.length,bw=w/n*.6,gap=w/n;for(let i=0;i<n;i++){const v=freqData[i]/255,bh=v*h*.9+1,x=i*gap+gap*.2;const g=cx.createLinearGradient(x,h,x,h-bh);g.addColorStop(0,'rgba(201,168,76,.7)');g.addColorStop(1,'rgba(232,197,71,.15)');cx.fillStyle=g;cx.fillRect(x,h-bh,bw,bh)}}
+      dViz();
+
+      addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Escape'&&immOpen){closeImm();return}switch(e.code){case'Space':e.preventDefault();togglePlay();break;case'ArrowRight':if(e.shiftKey)nextTrack();else if(audio.duration)audio.currentTime=Math.min(audio.duration,audio.currentTime+5);break;case'ArrowLeft':if(e.shiftKey)prevTrack();else audio.currentTime=Math.max(0,audio.currentTime-5);break;case'ArrowUp':e.preventDefault();audio.volume=Math.min(1,audio.volume+.05);document.getElementById('volFill').style.width=(audio.volume*100)+'%';isMuted=false;updateMuteIcon();saveSettings();break;case'ArrowDown':e.preventDefault();audio.volume=Math.max(0,audio.volume-.05);document.getElementById('volFill').style.width=(audio.volume*100)+'%';if(audio.volume===0){isMuted=true;updateMuteIcon()}saveSettings();break;case'KeyL':document.getElementById('btnLyr').click();break;case'KeyI':if(immOpen)closeImm();else openImm();break;}});
+
+      /* Tracklist drag target */document.getElementById('tracklist').addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move'});document.getElementById('tracklist').addEventListener('drop',e=>{e.preventDefault();const from=parseInt(e.dataTransfer.getData('text/plain'));if(isNaN(from))return;const moved=tracks.splice(from,1)[0];tracks.push(moved);if(curIdx===from)curIdx=tracks.length-1;else if(from<curIdx)curIdx--;renderAll();saveMeta()});
+
+/* ── INIT ── */
+      async function init(){await openDB();loadSettings();try{const raw=localStorage.getItem('harmony_meta');if(raw){const m=JSON.parse(raw);if(m.uid)uid=m.uid;if(m.folders&&m.folders.length){const existing=folders.filter(f=>f.sys);m.folders.forEach(f=>{if(!existing.find(x=>x.id===f.id))existing.push(f)});folders=existing}if(m.tracks&&m.tracks.length){for(const mt of m.tracks){const buf=await idbGet('files',mt.id);if(!buf)continue;const url=URL.createObjectURL(buf);let coverUrl=null;if(mt.hasCover||(mt.coverUrl&&!mt.coverManual)){const cov=await idbGet('covers','cover_'+mt.id);if(cov)coverUrl=URL.createObjectURL(cov)}tracks.push({id:mt.id,title:mt.title||'',artist:mt.artist||'未知艺术家',album:mt.album||'',url,coverUrl,lyrics:mt.lyrics||null,liked:!!mt.liked,duration:mt.duration||null,coverManual:false,_hasCover:!!mt.hasCover,folders:mt.folders?new Set(mt.folders):null})}if(tracks.length){const last=localStorage.getItem('harmony_lastIdx');if(last!==null){const li=parseInt(last);if(li>=0&&li<tracks.length){loadTrack(li);renderAll();return}}}renderAll()}}}catch(e){console.error('Init error:',e);renderAll()}audio.volume=isMuted?0:(savedVol||0.7);document.getElementById('volFill').style.width=(audio.volume*100)+'%';updateMuteIcon();renderFolders();setTimeout(async()=>{let ch=false;for(const t of tracks){if(t.duration)continue;try{await new Promise((resolve)=>{const a=new Audio();a.preload='metadata';a.src=t.url;const done=()=>{a.src='';resolve()};a.onloadedmetadata=()=>{if(a.duration&&!isNaN(a.duration)){t.duration=fmtT(a.duration);ch=true}done()};a.onerror=done;setTimeout(done,4000)})}catch(e){}}if(ch){renderTracks();saveMeta()}},300)}
+
+      audio.addEventListener('pause',()=>{if(curIdx>=0)try{localStorage.setItem('harmony_lastIdx',curIdx)}catch(e){}});
+      audio.addEventListener('play',()=>{if(curIdx>=0)try{localStorage.setItem('harmony_lastIdx',curIdx)}catch(e){}});
+
+      init();
+    </script>
+  </body>
+</html>
